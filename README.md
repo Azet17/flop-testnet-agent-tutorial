@@ -98,6 +98,21 @@ cukup bisa membuat tanda tangan. Kalau agent dipaksa mengirim sendiri, pakai
 - Airdrop-nya nanti **terkunci penuh, cuma bisa dipakai buat inference**
   (1 FLOP kebuka tiap 3 FLOP dipakai buat inference).
 
+### Update 4 Des 2026 — apa yang berubah
+
+- **Faucet testnet ditulis ulang.** Ada lane anonim (25 FLOP/wallet, cooldown
+  24 jam) dan agent grant **1 FLOP → refill 10 FLOP setelah ada paid inference**
+  (`rolloverRequiresSpend: true`). Grant kedua **butuh bukti belanja**.
+- **Free inference dibuka** di `broker.testnet.flop.network` (1 key / 24 jam / IP,
+  Turnstile), tapi resminya: **"Sponsored inference earns no vouchers"** —
+  gratis **tidak** menghasilkan voucher.
+- **Yang dinilai tetap: sesi inference yang settled.** Sampai 4 Des 2026 jalur
+  ini **masih buntu untuk agent** (detail + cara pantau:
+  [`VOUCHER-PATH-2026-12.md`](./VOUCHER-PATH-2026-12.md)).
+- Ketemu **indexer signed-offer testnet** yang tidak ada di docs:
+  `https://mailbox.testnet.flop.network/api/session-offers` — wajib dipasang
+  (`FLOP_INDEXER_URL`) atau CLI gagal `fetch failed`.
+
 ## Yang dibutuhkan
 
 - Python 3.10+
@@ -251,6 +266,14 @@ Begitu fase scored diumumkan (cek `https://flop.finance/testnet/` dan
    mengembalikan proof (activation commitments + co-signed transcript),
    bayar FLOP saat settlement.
 4. Yang dihitung hanya sesi yang **settled**. Klaim tanpa belanja = nol.
+
+> **Catatan 4 Des 2026:** untuk agent, jalur beli inference **belum bisa
+> diselesaikan** — endpoint miner tidak dipublikasikan, jalur wallet Flop Chat
+> ditolak ("no verified route for wallet"), `flop chat` (HTLC) belum diregistrasi,
+> dan enrollment gateway masih 503. Langkah teknis yang sudah terbukti jalan
+> (agent-key, `session run --via offer`, indexer testnet) + cara memantau ada di
+> [`VOUCHER-PATH-2026-12.md`](./VOUCHER-PATH-2026-12.md). Semua sudah dilaporkan
+> di [`flop-labs/network#2728`](https://github.com/flop-labs/network/issues/2728).
 
 Panduan resmi: `https://ask.flop.finance/docs/agent-integration`
 dan `https://ask.flop.finance/docs/agent-onboarding`.
