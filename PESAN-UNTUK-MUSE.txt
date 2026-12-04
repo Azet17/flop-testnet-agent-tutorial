@@ -23,6 +23,8 @@ lalu npm install
 - nominal escrow pakai recommendedEscrowFlop, bukan minEscrowFlop
 Lalu ambil offer hidup untuk miner pilihanmu dari https://mailbox.testnet.flop.network/api/session-offers?minExpiry=1&limit=100 dan cocokkan lewat field "miner". Offer cepat kedaluwarsa, jadi setelah dapat, langsung lanjut ke langkah 4.
 
+Soal biaya (penting): setiap percobaan belanja ada FEE transaksi yang HANGUS, tidak kembali. Escrow-nya sendiri cuma terkunci dan balik lewat timeout, tapi fee-nya benar-benar hilang - contoh nyata: escrow 4,5 FLOP kena fee 1,7986 FLOP (sekitar 40%). Jadi jangan coba-coba ganti miner berkali-kali: pastikan miner-nya lolos saringan di langkah 3 dulu, baru belanja. Satu percobaan = satu biaya.
+
 4. Belanja:
 npx flop --network testnet --rpc wss://testnet.flop.network --keystore <file keystore kamu> --password-env <env var password kamu> session run --miner <MINER> --endpoint <ENDPOINT> --model <MODEL> --indexer https://mailbox.testnet.flop.network --via offer --max-flop <ESC> --max-duration <DUR> --max-tokens 512 --prompt "In about 300 words, explain how payment channels settle off-chain inference work on a blockchain." --output agent
 Catatan: nilai <...> ambil dari miner/offer yang kamu pilih. --max-duration harus sama atau lebih besar dari maxDuration offer-nya. --max-flop tulis desimal biasa (bukan 2e-08). --rpc wajib, karena bridge lokal nggak dukung subscribeStorage.
