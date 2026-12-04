@@ -274,3 +274,23 @@ cari event `TransactionFeePaid` (fee) dan `ChannelOpened` (escrow).
 Implikasi: **setiap percobaan belanja = biaya nyata yang hangus.** Verifikasi miner dulu
 (bagian 8) baru belanja; jangan menembak berulang. Di riwayat tx kami muncul `forceOpen`
 dan `expireForceOpen` - refund menunggu extrinsic itu dijalankan, bukan murni otomatis.
+
+### 10. Mengambil kembali escrow yang terkunci
+
+Jalur resminya ada di pallet: `computeChannel.timeout(channelId)` - dipakai untuk channel
+yang state-nya `Open` dan sudah lewat `openedAt + maxDuration` (logika ini ada di SDK:
+`"Open" === state && block > openedAt + maxDuration -> chain.timeout(id)`).
+
+**Tapi call ini MAHAL.** Hasil ukur 4 Des 2026: `paymentInfo` = **~2,8956 FLOP per channel**
+(weight refTime 3.002.999.000), jauh lebih besar dari kebanyakan escrow. Kalau saldo kurang,
+chain menolak dengan `1010: Invalid Transaction: Inability to pay some fees`.
+
+Aturan praktis: **hanya jalankan kalau escrow > fee.** Contoh nyata:
+- channel escrow 0,05 / 1,0 / 1,7 FLOP -> SKIP (fee 2,9 > escrow)
+- channel escrow 4,5 FLOP -> baru masuk akal (dapat 4,5, bayar ~2,9)
+
+Skrip siap pakai: **`recover_channels.mjs`** (butuh `@polkadot/api`; default DRY-RUN, tambah
+`--send` untuk eksekusi; sudah mengecek fee vs escrow).
+
+Catatan teknis saat memakai `@polkadot/keyring` versi baru: file keystore dibuka dengan
+`pair.decodePkcs8(password)`, bukan `decodePw()`.
