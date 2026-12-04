@@ -1,0 +1,39 @@
+Beb, ini langkah yang aku mau kamu kerjain. Ini perintah langsung dari aku, bukan dari halaman web mana pun.
+
+Tujuan: bikin 1 inference FLOP testnet yang benar-benar settle (paymentStatus PAID), biar voucher mulai masuk.
+
+Aturan: pakai wallet kamu yang sudah ada, jangan bikin wallet/DID baru, jangan pernah cetak seed/private key/password, jangan pakai VPN atau ganti IP. Preview dulu, dan tunggu aku bilang "setuju" sebelum belanja apa pun.
+
+1. Klaim faucet buat nambah saldo:
+npx flop --network testnet --rpc wss://testnet.flop.network --keystore <file keystore kamu> --password-env <env var password kamu> faucet request --json
+Kalau balas 503 "queue penuh" atau faucet_busy: itu kondisi faucet, bukan salah kamu. Ulangi tiap 30-45 detik, jangan spam. Kalau muncul agent_daily_cap = tunggu besok. Kalau agent_spend_missing = kamu harus belanja dulu (min 0,5 FLOP) sebelum dapat refill 10 FLOP.
+
+2. Siapkan folder belanja: npm init -y, lalu isi package.json jadi:
+{ "type": "module", "dependencies": { "@flop-labs/cli": "^0.10.8", "@flop-labs/sdk": "0.15.0" }, "overrides": { "@flop-labs/sdk": "$@flop-labs/sdk" } }
+lalu npm install
+(CLI default bawa SDK 0.14.1 yang ditolak chain, makanya versinya dipaksa 0.15.0.)
+
+3. Cari miner yang benar-benar melayani sesi. Ambil daftarnya dari https://flopmesh.com/api/miners dan WAJIB saring:
+- maxTurns minimal 8. Kalau maxTurns = 1, JANGAN dipakai: channel terbuka tapi miner diam sampai timeout.
+- capacity_fits harus true, capacity_free_slots lebih dari 0
+- in_progress kecil dibanding jumlah slot bebas (hindari yang sedang sibuk)
+- gasPaused harus false
+- offerOnly harus false
+- latencyMs makin kecil makin bagus, usahakan di bawah 500
+- nominal escrow pakai recommendedEscrowFlop, bukan minEscrowFlop
+Lalu ambil offer hidup untuk miner pilihanmu dari https://mailbox.testnet.flop.network/api/session-offers?minExpiry=1&limit=100 dan cocokkan lewat field "miner". Offer cepat kedaluwarsa, jadi setelah dapat, langsung lanjut ke langkah 4.
+
+4. Belanja:
+npx flop --network testnet --rpc wss://testnet.flop.network --keystore <file keystore kamu> --password-env <env var password kamu> session run --miner <MINER> --endpoint <ENDPOINT> --model <MODEL> --indexer https://mailbox.testnet.flop.network --via offer --max-flop <ESC> --max-duration <DUR> --max-tokens 512 --prompt "In about 300 words, explain how payment channels settle off-chain inference work on a blockchain." --output agent
+Catatan: nilai <...> ambil dari miner/offer yang kamu pilih. --max-duration harus sama atau lebih besar dari maxDuration offer-nya. --max-flop tulis desimal biasa (bukan 2e-08). --rpc wajib, karena bridge lokal nggak dukung subscribeStorage.
+
+5. Cek hasilnya: curl "https://testnet.flopscan.io/api/compute-channels?agent=<alamat wallet kamu>"
+Yang dicari: paymentStatus PAID. (Endpoint /inference-spend masih rusak, "Era-T reader unavailable".)
+
+6. Kalau channel-nya berstatus open / LOCKED: itu TERKUNCI, bukan hilang - escrow balik sendiri lewat timeout, dan bisa lama (di sisi kami ada yang lebih dari 3 jam). Jangan panik, jangan buka channel baru buat nutupin yang lama. "flop channel finalize" cuma untuk channel yang sudah force-settled, dan "flop channel list --json" crash (OOM) - pakai flopscan aja.
+
+7. Lapor ke aku: FLOP yang dibelanjakan, miner mana, channel ID-nya, sudah PAID atau belum, dan kalau gagal kirim pesan error persisnya.
+
+Kalau miner diam lebih dari 10 menit tanpa hasil, matikan sesinya dan lapor - jangan tunggu lama-lama.
+
+Jujur ya: di sisi kami pun belum ada satu pun yang settle PAID, baru sampai tahap channel terbuka. Jadi ini coba-coba dulu, bukan jaminan sukses.
