@@ -116,6 +116,7 @@ cukup bisa membuat tanda tangan. Kalau agent dipaksa mengirim sendiri, pakai
   ini **masih buntu untuk agent** (detail + cara pantau:
   [`VOUCHER-PATH-2026-12.md`](./VOUCHER-PATH-2026-12.md)).
 - [SPEND-PROMPT.md](SPEND-PROMPT.md) + [spend_retry.sh](spend_retry.sh) — prompt belanja Muse & loop retry; temuan 4 Des: `flopmesh.com/api/miners` (endpoint miner) + wajib SDK 0.15.0.
+- [faucet_retry.sh](faucet_retry.sh) — loop klaim faucet: `faucet_busy`/queue-penuh itu kondisi faucet (bukan bug wallet); retry mengikuti `retry_after_seconds`.
 - Ketemu **indexer signed-offer testnet** yang tidak ada di docs:
   `https://mailbox.testnet.flop.network/api/session-offers` — wajib dipasang
   (`FLOP_INDEXER_URL`) atau CLI gagal `fetch failed`.
