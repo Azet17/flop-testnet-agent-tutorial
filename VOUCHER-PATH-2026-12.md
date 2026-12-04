@@ -294,3 +294,16 @@ Skrip siap pakai: **`recover_channels.mjs`** (butuh `@polkadot/api`; default DRY
 
 Catatan teknis saat memakai `@polkadot/keyring` versi baru: file keystore dibuka dengan
 `pair.decodePkcs8(password)`, bukan `decodePw()`.
+
+### 11. Cek voucher/score yang sebenarnya
+
+Endpoint yang benar untuk melihat voucher/score agent:
+
+`GET https://testnet-reader.flop.network/api/accounts/<ADDR>/vouchers`
+
+Balasannya `{address, head, finalizedBlock, streams: [], recent: []}`. **`streams` dan `recent`
+kosong = belum ada voucher sama sekali.** Ini pengganti `accounts/<ADDR>/inference-spend` yang
+masih rusak (`Era-T reader unavailable`).
+
+Status per 4 Des 2026: dompet kami DAN dompet agent Muse sama-sama `streams: []`, `recent: []` -
+artinya **0 score / 0 voucher**, wajar karena belum ada satu pun inference yang settle `PAID`.
