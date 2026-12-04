@@ -177,8 +177,7 @@ escrow terkunci 5,55 FLOP total:
 | 0x6be4768b… | 2,80 | open | LOCKED |
 | 0xcc9af5e8… | 1,00 | open | LOCKED |
 
-`evidenceStatus: NONE` di semua → inference belum pernah jalan. Escrow kembali otomatis
-lewat `timeoutPath: open_until_timeout` (~20 menit) selama miner tidak menutup.
+`evidenceStatus: NONE` di semua → inference belum pernah jalan. Escrow kembali otomatis lewat `timeoutPath: open_until_timeout`, **tetapi tidak dalam ~20 menit** (lihat koreksi di bawah).
 
 ### 5. Tembok terakhir (penyebab belum settle)
 - Endpoint miner menjawab **401** untuk probe anonim (`GET /session/info`). SDK memakai
@@ -189,3 +188,32 @@ lewat `timeoutPath: open_until_timeout` (~20 menit) selama miner tidak menutup.
 **Kesimpulan status:** jalur belanja sudah setengah terbukti (channel on-chain OK), tapi
 **belum ada satu pun inference yang settle `PAID`** → **belum ada voucher**. Pakai
 `spend_retry.sh` untuk mencoba berkala sampai settle.
+
+
+### 6. Koreksi & pengamatan tambahan (4 Des, malam)
+
+- **Koreksi:** channel `0x9bfefb60…` (escrow 0,05 FLOP) masih `open` / `LOCKED` setelah **151 menit**.
+  Jadi `maxDuration` bukan janji kapan dana kembali; jangan mengandalkan "balik ~20 menit".
+  Tidak ada jalur mempercepat: `flop channel finalize` hanya valid **setelah force-settle**
+  (channel kita masih `open`). Sabar saja — escrow ada di pallet, bukan hilang.
+- **Bug CLI:** `flop channel list --json` crash (Node heap OOM). Pakai
+  `https://testnet.flopscan.io/api/compute-channels?agent=<ADDR>` untuk melihat channel.
+- **Wajib `--rpc`:** bridge/proxy lokal umumnya tidak mendukung `subscribeStorage`
+  (`RPC-CORE: subscribeStorage -32603 Internal error`). Pakai `--rpc wss://testnet.flop.network`.
+- **Pencocokan offer:** `--max-duration` harus ≥ `maxDuration` offer (pakai nilai offernya),
+  dan `--max-flop` wajib desimal biasa.
+
+### 7. Faucet: `faucet_busy` adalah kondisi normal sekarang
+
+`npx flop --network testnet faucet request --json` → HTTP **503**, `reason: faucet_busy`,
+`action: retry_later`, `retry_after_seconds`. Pesannya identik dengan yang muncul di web:
+*"The claim queue is full. This attempt did not reach the faucet."*
+
+Pengamatan: **21 percobaan berturut gagal selama ~12 menit** dari host kami (retry 21–35 dtk).
+Artinya ini kondisi sisi faucet, **bukan** salah wallet/script. Yang penting:
+- percobaan yang ditolak **tidak** memakai kuota → aman dicoba lagi
+- ikuti `retry_after_seconds`, jangan spam
+- bedakan: `agent_daily_cap` (batas harian), `agent_spend_missing` (grant sebelumnya harus
+  dibelanjakan dulu sebelum refill 10 FLOP)
+
+Skrip siap pakai: **`faucet_retry.sh`** (loop + hormati `retry_after`, berhenti sendiri saat kena batas harian).
