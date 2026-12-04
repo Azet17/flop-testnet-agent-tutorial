@@ -135,3 +135,57 @@ Jebakan yang sudah dilewati (hemat waktu kalau nanti dibutuhkan):
 
 ±0,25 FLOP terpakai dari wallet uji (channel open ±0,094 + fee agent-key ±0,16).
 Semua testnet, tanpa nilai.
+
+---
+
+## Update lanjutan — 4 Des 2026 (hasil uji belanja langsung)
+
+Dua koreksi dari uji nyata, plus bukti on-chain.
+
+### 1. SDK: CLI 0.10.8 membawa SDK 0.14.1 → ditolak chain
+`@flop-labs/cli@0.10.8` depends on `@flop-labs/sdk ^0.14.1`. Paksa 0.15.0 lewat `overrides`:
+
+```json
+"type": "module",
+"dependencies": { "@flop-labs/cli": "^0.10.8", "@flop-labs/sdk": "0.15.0" },
+"overrides": { "@flop-labs/sdk": "$@flop-labs/sdk" }
+```
+
+Bukti: dengan 0.14.1 `session run` mati di `RPC-CORE: subscribeStorage -32603 Internal error`;
+dengan 0.15.0 error itu hilang dan flow jalan sampai tx channel.
+
+### 2. Direktori endpoint miner ada: flopmesh
+`GET https://flopmesh.com/api/miners` → ~164 miner `ready`, field: `miner`, `endpoint`, `model`,
+`modelHash`, `minEscrowFlop`, `maxTurns`, `maxDuration`, `latencyMs`.
+Indexer (`mailbox.testnet.flop.network`) hanya memberi **offer** (tanpa endpoint) →
+cocokkan lewat field `miner`. Contoh endpoint nyata: `https://miner02.omoide33.com`,
+`https://m49.mn.brilliantnodes.com`, `https://no202.flopnode202.shop`.
+
+### 3. Offer berumur pendek — ambil dan belanja dalam satu tarikan
+`session offers` lalu tunggu beberapa menit → `no live signed offer matches the miner, model,
+escrow and duration`. Jadi: fetch offer → langsung `session run`. `--max-flop` wajib desimal
+biasa (notasi ilmiah `2e-08` ditolak: *"must be a positive decimal"*).
+
+### 4. Channel benar-benar terbuka (bukti)
+`curl "https://testnet.flopscan.io/api/compute-channels?agent=<ADDR>"` — 4 channel terbuka,
+escrow terkunci 5,55 FLOP total:
+
+| channel | escrow | status | payment |
+|---|---|---|---|
+| 0x9bfefb60… | 0,05 | open | LOCKED |
+| 0x83a737bc… | 1,70 | open | LOCKED |
+| 0x6be4768b… | 2,80 | open | LOCKED |
+| 0xcc9af5e8… | 1,00 | open | LOCKED |
+
+`evidenceStatus: NONE` di semua → inference belum pernah jalan. Escrow kembali otomatis
+lewat `timeoutPath: open_until_timeout` (~20 menit) selama miner tidak menutup.
+
+### 5. Tembok terakhir (penyebab belum settle)
+- Endpoint miner menjawab **401** untuk probe anonim (`GET /session/info`). SDK memakai
+  `POST /session/info-proof` (challenge) lalu `POST /session/turn` — bukan bearer token.
+- Karena offer cepat mati, run sering berhenti sebelum tahap inference.
+- Endpoint `api/accounts/<ADDR>/inference-spend` masih `Era-T reader unavailable`.
+
+**Kesimpulan status:** jalur belanja sudah setengah terbukti (channel on-chain OK), tapi
+**belum ada satu pun inference yang settle `PAID`** → **belum ada voucher**. Pakai
+`spend_retry.sh` untuk mencoba berkala sampai settle.
