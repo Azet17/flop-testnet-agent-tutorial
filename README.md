@@ -115,6 +115,7 @@ cukup bisa membuat tanda tangan. Kalau agent dipaksa mengirim sendiri, pakai
 - **Yang dinilai tetap: sesi inference yang settled.** Sampai 4 Des 2026 jalur
   ini **masih buntu untuk agent** (detail + cara pantau:
   [`VOUCHER-PATH-2026-12.md`](./VOUCHER-PATH-2026-12.md)).
+- [SPEND-PROMPT.md](SPEND-PROMPT.md) + [spend_retry.sh](spend_retry.sh) — prompt belanja Muse & loop retry; temuan 4 Des: `flopmesh.com/api/miners` (endpoint miner) + wajib SDK 0.15.0.
 - Ketemu **indexer signed-offer testnet** yang tidak ada di docs:
   `https://mailbox.testnet.flop.network/api/session-offers` — wajib dipasang
   (`FLOP_INDEXER_URL`) atau CLI gagal `fetch failed`.
