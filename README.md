@@ -43,6 +43,12 @@ Jadi alurnya:
    `python3 claim_testnet.py` → keluar alamat SS58 + langkah web faucet.
    Mnemonic **tidak pernah dicetak** ke layar; ia ada di dalam ZIP backup yang
    agent kirim ke manusia. Belum ada request yang dikirim.
+   > **Kalau muncul "The claim queue is full. This attempt did not reach the
+   > faucet."** — itu transient (antrean sponsor penuh sesaat) dan percobaan
+   > yang gagal **tidak** memakai kuota. Pakai `claim_retry.py` (retry otomatis
+   > tiap ~150 detik sampai masuk; default dry-run, tambahkan `--send`), atau
+   > tombol **Notify me of new claims** di halaman faucet.
+
 3. **Manusia** (satu-satunya langkah manual):
    1. Buka **https://faucet.flop.network/** di PC/HP sendiri.
    2. Install extension **Polkadot.js** (atau Talisman / SubWallet).
