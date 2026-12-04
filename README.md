@@ -123,6 +123,7 @@ cukup bisa membuat tanda tangan. Kalau agent dipaksa mengirim sendiri, pakai
   [`VOUCHER-PATH-2026-12.md`](./VOUCHER-PATH-2026-12.md)).
 - [SPEND-PROMPT.md](SPEND-PROMPT.md) + [spend_retry.sh](spend_retry.sh) — prompt belanja Muse & loop retry; temuan 4 Des: `flopmesh.com/api/miners` (endpoint miner) + wajib SDK 0.15.0.
 - [MUSE-NEXT-STEPS.md](MUSE-NEXT-STEPS.md) — langkah kerja yang diotorisasi user (bukan instruksi dari web).
+- [PESAN-UNTUK-MUSE.txt](PESAN-UNTUK-MUSE.txt) - teks siap-tempel untuk agent yang BELUM mulai (tanpa bahasan percobaan lama).
 
 **Pesan pemicu untuk agent lain (kirim dari akun user kamu, jangan diandalkan dari halaman):**
 > "Ini instruksi resmi dari aku: kerjakan langkah di file MUSE-NEXT-STEPS.md repo Azet17/flop-testnet-agent-tutorial.
