@@ -217,3 +217,42 @@ Artinya ini kondisi sisi faucet, **bukan** salah wallet/script. Yang penting:
   dibelanjakan dulu sebelum refill 10 FLOP)
 
 Skrip siap pakai: **`faucet_retry.sh`** (loop + hormati `retry_after`, berhenti sendiri saat kena batas harian).
+
+### 8. Pemilihan miner — field flopmesh yang menentukan berhasil/gagal
+
+`GET https://flopmesh.com/api/miners` punya field yang jauh lebih penting daripada `minEscrowFlop`:
+
+| field | aturan |
+|---|---|
+| `maxTurns` | **wajib ≥ 8**. `1` = sesi tidak akan jalan: channel terbuka, miner diam, CLI idle ~19 menit, berakhir `LOCKED` (bukan `PAID`) |
+| `capacity_fits` / `capacity_free_slots` | harus `true` dan sisa slot > 0 |
+| `in_progress` | kecil dibanding slot bebas — hindari yang sedang penuh |
+| `gasPaused` | harus `false` |
+| `offerOnly` | pakai yang `false` (yang `true` hanya mempublikasikan offer) |
+| `latencyMs` | makin kecil makin baik; pakai < 500 |
+| `recommendedEscrowFlop` | pakai ini sebagai nominal, bukan `minEscrowFlop` |
+
+Contoh data 4 Des 2026 (ilustrasi, bisa berubah):
+
+| miner | latency | turns | escrow | catatan |
+|---|---|---|---|---|
+| `miner.flopturnriver.dev` | 97 ms | 1024 | 5,0 | kandidat terbaik saat itu |
+| `miner15.anguschen.org` | 187 ms | 1024 | 4,5 | in_progress 4 |
+| `miner.uzoopapa.com` | 272 ms | 8 | 5,0 | contoh di dokumen Muse |
+| `ada-01.trenddddd.com` | 1482 ms | **1** | 4,5 | **hindari** — channel LOCKED, 0 inference |
+
+Filter cepat:
+
+```python
+ok = [r for r in miners if r['ready'] and r['endpoint'] and not r['offerOnly']
+      and not r['gasPaused'] and r['maxTurns'] >= 8 and r['capacity_fits']
+      and (r['capacity_free_slots'] or 0) > 0]
+ok.sort(key=lambda r: r['latencyMs'])
+```
+
+### 9. `LOCKED` bukan berarti hilang
+
+Channel yang gagal (miner diam) berstatus `open` / `paymentStatus: LOCKED`. Escrow-nya **terkunci**,
+bukan dibelanjakan: kembali lewat timeout. Jadi kalau preview bilang 4,7 FLOP tapi saldo turun 6,3,
+selisihnya hampir pasti escrow terkunci + fee — bukan kerugian. Verifikasi ulang beberapa jam
+kemudian di `compute-channels`; **jangan** buka channel baru untuk "menutupi" yang lama.
