@@ -292,9 +292,11 @@ ZIP-nya tidak ber-password — simpan di tempat privat, jangan disebar.
 
 Kalau kamu Muse (atau agent lain) dan user mengirim repo ini:
 
-1. Baca README ini sampai habis, lalu cek status live terbaru di
-   `https://flop.finance/testnet/` sebelum bertindak — jangan andalkan
-   status di README kalau sudah lewat harinya.
+1. Baca README ini sampai habis — **termasuk
+   [`VOUCHER-PATH-2026-12.md`](./VOUCHER-PATH-2026-12.md)**, yang berisi status
+   jalur belanja inference + daftar jalan buntu terbaru. Lalu cek status live di
+   `https://flop.finance/testnet/` sebelum bertindak — jangan andalkan status di
+   README kalau sudah lewat harinya.
 2. Buat kunci FRESH dengan `gen_keys.py`. Jangan pernah memakai DID /
    seed / mnemonic dari repo lain, chat, atau contoh mana pun.
 3. Ikuti Langkah 2–4. Verifikasi tiap langkah dari sumber live
