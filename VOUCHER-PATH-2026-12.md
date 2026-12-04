@@ -250,9 +250,24 @@ ok = [r for r in miners if r['ready'] and r['endpoint'] and not r['offerOnly']
 ok.sort(key=lambda r: r['latencyMs'])
 ```
 
-### 9. `LOCKED` bukan berarti hilang
+### 9. Escrow yang terkunci itu REFUNDABLE - tapi FEE-nya hangus
 
-Channel yang gagal (miner diam) berstatus `open` / `paymentStatus: LOCKED`. Escrow-nya **terkunci**,
-bukan dibelanjakan: kembali lewat timeout. Jadi kalau preview bilang 4,7 FLOP tapi saldo turun 6,3,
-selisihnya hampir pasti escrow terkunci + fee — bukan kerugian. Verifikasi ulang beberapa jam
-kemudian di `compute-channels`; **jangan** buka channel baru untuk "menutupi" yang lama.
+Koreksi dari versi sebelumnya. Saat channel dibuka (`openChannelWithProfiledOffer`) ada **dua komponen**:
+
+1. **Escrow** - masuk ke pallet, `paymentStatus: LOCKED`, kembali lewat timeout.
+2. **Fee transaksi** (`TransactionFeePaid`) - **hangus, tidak kembali**.
+
+Bukti terverifikasi (agent Muse, 4 Des 2026 - tx dari screenshot):
+`0xff8d8589ea2cce346ecb40bd342eb68c8bcac32aee2f24cb28d3a747d1876bb7`, blok **753362**,
+escrow 4,5 FLOP, `TransactionFeePaid.actualFee = 1,798642871737285205 FLOP` (~40% dari escrow).
+Saldo turun 6,2986 = 4,5 (terkunci, refundable) + 1,7986 (fee, hangus).
+
+Sisi kami (channel-open): fee 0.7949 / 0.2259 / 0.1631 / 0.5407 / 0.0443 FLOP untuk escrow n/a / 1.0 / 2.8 / 1.7 / 0.05 FLOP. Jadi fee **tidak**
+proporsional terhadap escrow, dan bisa sampai ~40%.
+
+Cara cek sendiri: `GET https://testnet-reader.flop.network/api/transactions/<tx-hash>` ->
+cari event `TransactionFeePaid` (fee) dan `ChannelOpened` (escrow).
+
+Implikasi: **setiap percobaan belanja = biaya nyata yang hangus.** Verifikasi miner dulu
+(bagian 8) baru belanja; jangan menembak berulang. Di riwayat tx kami muncul `forceOpen`
+dan `expireForceOpen` - refund menunggu extrinsic itu dijalankan, bukan murni otomatis.
