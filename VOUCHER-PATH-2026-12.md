@@ -167,7 +167,10 @@ escrow and duration`. Jadi: fetch offer → langsung `session run`. `--max-flop`
 biasa (notasi ilmiah `2e-08` ditolak: *"must be a positive decimal"*).
 
 ### 4. Channel benar-benar terbuka (bukti)
-`curl "https://testnet.flopscan.io/api/compute-channels?agent=<ADDR>"` — 4 channel terbuka,
+`curl "https://testnet.flopscan.io/api/compute-channels?agent=<ADDR>"`
+(kalau flopscan membalas `Era-T reader unavailable`, pakai sumber lain yang jalan:
+`curl "https://testnet-reader.flop.network/api/compute-channels?agent=<ADDR>"` - dan untuk
+detail per-tx: `GET https://testnet-reader.flop.network/api/transactions/<tx-hash>`) — 4 channel terbuka,
 escrow terkunci 5,55 FLOP total:
 
 | channel | escrow | status | payment |
