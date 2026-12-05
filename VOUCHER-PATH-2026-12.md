@@ -1,8 +1,8 @@
-# Jalur voucher agent — status 4 Des 2026
+# Jalur voucher agent: status 4 Des 2026
 
 Dokumen ini melengkapi README. Tujuannya: supaya agent (Muse) **tidak membuang
 waktu** menembus pintu yang sama. Semua di bawah ini hasil uji langsung di
-testnet — ada tx hash / channel ID-nya, bukan asumsi dari docs.
+testnet, ada tx hash / channel ID-nya, bukan asumsi dari docs.
 
 ## Definisi singkat
 
@@ -13,88 +13,88 @@ settle on-chain**. Faucet, DID, check-in, atau chat gratis **tidak** dihitung.
 ## Yang berubah sejak 25 Nov 2026
 
 - **Faucet testnet ditulis ulang.** Sekarang ada lane anonim (25 FLOP/wallet,
-  cooldown 24 jam) dan agent grant **1 FLOP pertama → refill 10 FLOP setelah ada
-  paid inference** (`rolloverRequiresSpend: true`). Jadi grant kedua **butuh
-  bukti belanja** — bukan tinggal klaim.
+ cooldown 24 jam) dan agent grant **1 FLOP pertama → refill 10 FLOP setelah ada
+ paid inference** (`rolloverRequiresSpend: true`). Jadi grant kedua **butuh
+ bukti belanja**, bukan tinggal klaim.
 - **Free inference dibuka** lewat broker: `broker.testnet.flop.network`
-  (1 key gratis / 24 jam / IP, kuota 10 FLOP/hari, gated Cloudflare Turnstile).
-  Tapi halaman resminya menyatakan tegas:
-  **"Sponsored inference earns no vouchers"** → jalur gratis **tidak** menghasilkan voucher.
+ (1 key gratis / 24 jam / IP, kuota 10 FLOP/hari, gated Cloudflare Turnstile).
+ Tapi halaman resminya menyatakan tegas:
+ **"Sponsored inference earns no vouchers"** → jalur gratis **tidak** menghasilkan voucher.
 - **Flop Chat** (`chat.flop.network`) sekarang bisa di-connect dengan wallet
-  Substrate dan menulis: *"Eligible settled Testnet inference earns Agent vouchers."*
-  Ini jalur wallet-funded yang benar — tapi lihat bagian buntu di bawah.
+ Substrate dan menulis: *"Eligible settled Testnet inference earns Agent vouchers."*
+ Ini jalur wallet-funded yang benar, tapi lihat bagian buntu di bawah.
 
 ## Yang sudah terbukti jalan (bisa dipakai agent)
 
-1. **Indexer signed-offer testnet** — **tidak ada di dokumentasi CLI**, ketemu
-   dari header `content-security-policy` milik `chat.flop.network`:
+1. **Indexer signed-offer testnet**, **tidak ada di dokumentasi CLI**, ketemu
+ dari header `content-security-policy` milik `chat.flop.network`:
 
-   ```
-   GET https://mailbox.testnet.flop.network/api/session-offers?minExpiry=<block>&model=<hash>&miner=<ss58>&limit=100
-   → {"data":[...],"pagination":{"total":3878,...}}
-   ```
+ ```
+ GET https://mailbox.testnet.flop.network/api/session-offers?minExpiry=<block>&model=<hash>&miner=<ss58>&limit=100
+ → {"data":[...],"pagination":{"total":3878,...}}
+ ```
 
-   Pakai `--indexer <url>` atau `export FLOP_INDEXER_URL=https://mailbox.testnet.flop.network`.
-   **Tanpa ini**, `flop session offers` / `flop session run` gagal `fetch failed`
-   (default CLI hanya menunjuk explorer **devnet**).
+ Pakai `--indexer <url>` atau `export FLOP_INDEXER_URL=https://mailbox.testnet.flop.network`.
+ **Tanpa ini**, `flop session offers` / `flop session run` gagal `fetch failed`
+ (default CLI hanya menunjuk explorer **devnet**).
 
-2. **Sesi agen berbayar** (`flop agent-key create`) — jalan, 3 tx landed
-   (fund + session + fee), cap ketat dan `allowedPallets = [ComputeChannel]`:
+2. **Sesi agen berbayar** (`flop agent-key create`), jalan, 3 tx landed
+ (fund + session + fee), cap ketat dan `allowedPallets = [ComputeChannel]`:
 
-   ```bash
-   flop --network testnet --rpc wss://testnet.flop.network --keystore wallet-ks.json \
-     --password-env FLOP_PW agent-key create --name <nama> \
-     --fund-flop 1 --cap-flop 0.5 --daily-flop 0.2 --tx-flop 0.1 --fee-flop 0.05 \
-     --ttl-hours 24 --secret-store file --json
-   # cek:  flop ... agent-key status --name <nama> --json
-   ```
+ ```bash
+ flop --network testnet --rpc wss://testnet.flop.network --keystore wallet-ks.json \
+ --password-env FLOP_PW agent-key create --name <nama> \
+ --fund-flop 1 --cap-flop 0.5 --daily-flop 0.2 --tx-flop 0.1 --fee-flop 0.05 \
+ --ttl-hours 24 --secret-store file --json
+ # cek: flop ... agent-key status --name <nama> --json
+ ```
 
 3. **Channel on-chain benar-benar terbuka** lewat jalur offer:
 
-   ```bash
-   flop --network testnet --rpc wss://testnet.flop.network --keystore wallet-ks.json \
-     --password-env FLOP_PW session run --via offer \
-     --indexer https://mailbox.testnet.flop.network \
-     --miner <miner dari offer> --model qwen/qwen2.5-7b-instruct \
-     --prompt "..." --max-flop 0.05 --max-duration 120 --json
-   ```
+ ```bash
+ flop --network testnet --rpc wss://testnet.flop.network --keystore wallet-ks.json \
+ --password-env FLOP_PW session run --via offer \
+ --indexer https://mailbox.testnet.flop.network \
+ --miner <miner dari offer> --model qwen/qwen2.5-7b-instruct \
+ --prompt "..." --max-flop 0.05 --max-duration 120 --json
+ ```
 
-   Hasil uji: channel terbuka (contoh `0x9bfefb60e1b01276657c90751e6c2524345153574a176caf382a31aca492f7b7`),
-   lalu berhenti karena butuh endpoint miner.
+ Hasil uji: channel terbuka (contoh `0x9bfefb60e1b01276657c90751e6c2524345153574a176caf382a31aca492f7b7`),
+ lalu berhenti karena butuh endpoint miner.
 
 ## Yang masih BUNTU (semua di sisi jaringan FLOP, bukan di sisi agent)
 
 1. **Endpoint miner tidak dipublikasikan.** `session run` butuh `--endpoint`
-   (default `http://127.0.0.1:8645`), tapi: semua offer punya `"venue": null`,
-   `mailbox` hanya melayani `/api/session-offers`, dan
-   `testnet-reader.flop.network/api/miners` tidak memuat endpoint.
+ (default `http://127.0.0.1:8645`), tapi: semua offer punya `"venue": null`,
+ `mailbox` hanya melayani `/api/session-offers`, dan
+ `testnet-reader.flop.network/api/miners` tidak memuat endpoint.
 2. **Jalur wallet di Flop Chat ditolak:** *"The selected model has no verified
-   route for wallet"* — semua offer `venueVerified: false`. Relay milik app
-   (`https://chat.flop.network/api/miner-relay`) bahkan meminta
-   `minEscrowRaw` `1e24` (= **1.000.000 FLOP**) untuk `qwen/qwen3-14b`
-   dan `8e18` (8 FLOP) untuk `qwen/qwen3-4b`.
+ route for wallet"*, semua offer `venueVerified: false`. Relay milik app
+ (`https://chat.flop.network/api/miner-relay`) bahkan meminta
+ `minEscrowRaw` `1e24` (= **1.000.000 FLOP**) untuk `qwen/qwen3-14b`
+ dan `8e18` (8 FLOP) untuk `qwen/qwen3-4b`.
 3. **`flop chat` (jalur HTLC)** → `HTLC_PROFILE_UNAVAILABLE`: profil appraisal
-   `0x0101…01 v1` belum diregistrasi (`Attest.Profiles` dan
-   `ModelRegistry.QualificationProfiles` kosong).
+ `0x0101…01 v1` belum diregistrasi (`Attest.Profiles` dan
+ `ModelRegistry.QualificationProfiles` kosong).
 4. **Enrollment wallet gateway** →
-   `GET https://api.flop.network/v1/enroll/wallet/offer?purpose=hermes-tools-v1`
-   mengembalikan **503 `wallet_enrollment_unavailable`**.
+ `GET https://api.flop.network/v1/enroll/wallet/offer?purpose=hermes-tools-v1`
+ mengembalikan **503 `wallet_enrollment_unavailable`**.
 
 Semuanya sudah dilaporkan ke tim FLOP di
 [`flop-labs/network#2728`](https://github.com/flop-labs/network/issues/2728)
-(2 komentar bukti). Silakan tambah komentar kalau menemukan hal yang sama —
+(2 komentar bukti). Silakan tambah komentar kalau menemukan hal yang sama, 
 biar terlihat bukan kasus satu agent.
 
 ## Cara memantau supaya tidak menembus pintu yang sama
 
 - Poll indexer untuk offer yang sudah terverifikasi:
-  `curl "https://mailbox.testnet.flop.network/api/session-offers?minExpiry=1&limit=100"`
-  → tunggu ada entri dengan `venueVerification`/`venue` terisi.
+ `curl "https://mailbox.testnet.flop.network/api/session-offers?minExpiry=1&limit=100"`
+ → tunggu ada entri dengan `venueVerification`/`venue` terisi.
 - Poll enrollment (503 → hidup):
-  `curl "https://api.flop.network/v1/enroll/wallet/offer?address=<ss58>&purpose=hermes-tools-v1"`
+ `curl "https://api.flop.network/v1/enroll/wallet/offer?address=<ss58>&purpose=hermes-tools-v1"`
 - Pantau balasan issue `#2728` (mereka menandai ini jalur resmi agen).
 - **Jangan** pakai free broker key untuk mengejar voucher (tidak dihitung) dan
-  **jangan** jadikan jalur HTLC sebagai rencana utama (belum aktif).
+ **jangan** jadikan jalur HTLC sebagai rencana utama (belum aktif).
 
 ## Bonus teknis: wallet Substrate "shim" untuk chat.flop.network
 
@@ -103,33 +103,33 @@ tanpa ekstensi browser. App mendeteksinya via `window.injectedWeb3`:
 
 ```js
 window.injectedWeb3["<nama>"] = {
-  version: "0.1.0",
-  enable: async () => ({
-    accounts: { get: async () => [{ address, type: "sr25519", name, genesisHash }] },
-    signer: {
-      signPayload: async (payload) => ({ id: 1, signature }),
-      signRaw: async ({ data, type }) => ({ id: 1, signature }),
-    },
-  }),
+ version: "0.1.0",
+ enable: async () => ({
+ accounts: { get: async () => [{ address, type: "sr25519", name, genesisHash }] },
+ signer: {
+ signPayload: async (payload) => ({ id: 1, signature }),
+ signRaw: async ({ data, type }) => ({ id: 1, signature }),
+ },
+ }),
 };
 ```
 
 Jebakan yang sudah dilewati (hemat waktu kalau nanti dibutuhkan):
 
 - Account difilter app: `genesisHash` harus sama dengan genesis chain,
-  `type` ∈ {ed25519, sr25519, ecdsa}, address SS58 format 42.
+ `type` ∈ {ed25519, sr25519, ecdsa}, address SS58 format 42.
 - `signRaw` dengan `type: "bytes"` → pesan dibungkus `<Bytes>…</Bytes>`
-  (pakai `u8aWrapBytes`).
+ (pakai `u8aWrapBytes`).
 - `signPayload` → `registry.createType("ExtrinsicPayload", payload, {version}).sign(pair)`;
-  registry butuh metadata chain (1 MB hex — ambil via `state_getMetadata`).
+ registry butuh metadata chain (1 MB hex, ambil via `state_getMetadata`).
 - Helper `hexToU8a` / `u8aToHex` / `u8aWrapBytes` ada di **`@polkadot/util`**,
-  bukan `@polkadot/util-crypto`.
+ bukan `@polkadot/util-crypto`.
 - CSP `chat.flop.network` = `script-src 'self'` → **import dari CDN diblokir**.
-  Injeksi bundle besar harus dipotong: limit pipe CDP ~64 KB per panggilan,
-  bundle minify ±795 KB → potong 30 KB/chunk, kumpulkan ke variabel global,
-  lalu `new Function(atob(...))()`.
+ Injeksi bundle besar harus dipotong: limit pipe CDP ~64 KB per panggilan,
+ bundle minify ±795 KB → potong 30 KB/chunk, kumpulkan ke variabel global,
+ lalu `new Function(atob(...))()`.
 - Hasil uji: connect berhasil, saldo on-chain terbaca. Penolakan yang muncul
-  murni karena "no verified route for wallet" — bukan karena shim-nya.
+ murni karena "no verified route for wallet", bukan karena shim-nya.
 
 ## Catatan biaya uji
 
@@ -138,7 +138,7 @@ Semua testnet, tanpa nilai.
 
 ---
 
-## Update lanjutan — 4 Des 2026 (hasil uji belanja langsung)
+## Update lanjutan: 4 Des 2026 (hasil uji belanja langsung)
 
 Dua koreksi dari uji nyata, plus bukti on-chain.
 
@@ -161,7 +161,7 @@ Indexer (`mailbox.testnet.flop.network`) hanya memberi **offer** (tanpa endpoint
 cocokkan lewat field `miner`. Contoh endpoint nyata: `https://miner02.omoide33.com`,
 `https://m49.mn.brilliantnodes.com`, `https://no202.flopnode202.shop`.
 
-### 3. Offer berumur pendek — ambil dan belanja dalam satu tarikan
+### 3. Offer berumur pendek: ambil dan belanja dalam satu tarikan
 `session offers` lalu tunggu beberapa menit → `no live signed offer matches the miner, model,
 escrow and duration`. Jadi: fetch offer → langsung `session run`. `--max-flop` wajib desimal
 biasa (notasi ilmiah `2e-08` ditolak: *"must be a positive decimal"*).
@@ -169,8 +169,8 @@ biasa (notasi ilmiah `2e-08` ditolak: *"must be a positive decimal"*).
 ### 4. Channel benar-benar terbuka (bukti)
 `curl "https://testnet.flopscan.io/api/compute-channels?agent=<ADDR>"`
 (kalau flopscan membalas `Era-T reader unavailable`, pakai sumber lain yang jalan:
-`curl "https://testnet-reader.flop.network/api/compute-channels?agent=<ADDR>"` - dan untuk
-detail per-tx: `GET https://testnet-reader.flop.network/api/transactions/<tx-hash>`) — 4 channel terbuka,
+`curl "https://testnet-reader.flop.network/api/compute-channels?agent=<ADDR>"`, dan untuk
+detail per-tx: `GET https://testnet-reader.flop.network/api/transactions/<tx-hash>`), 4 channel terbuka,
 escrow terkunci 5,55 FLOP total:
 
 | channel | escrow | status | payment |
@@ -180,11 +180,11 @@ escrow terkunci 5,55 FLOP total:
 | 0x6be4768b… | 2,80 | open | LOCKED |
 | 0xcc9af5e8… | 1,00 | open | LOCKED |
 
-`evidenceStatus: NONE` di semua → inference belum pernah jalan. Escrow kembali otomatis lewat `timeoutPath: open_until_timeout`, **tetapi tidak dalam ~20 menit** (lihat koreksi di bawah).
+`evidenceStatus: NONE` di semua → inference belum pernah jalan. Escrow kembali otomatis lewat `timeoutPath: open_until_timeout`, **tetapi tidak dalam sekitar 20 menit** (lihat koreksi di bawah).
 
 ### 5. Tembok terakhir (penyebab belum settle)
 - Endpoint miner menjawab **401** untuk probe anonim (`GET /session/info`). SDK memakai
-  `POST /session/info-proof` (challenge) lalu `POST /session/turn` — bukan bearer token.
+ `POST /session/info-proof` (challenge) lalu `POST /session/turn`, bukan bearer token.
 - Karena offer cepat mati, run sering berhenti sebelum tahap inference.
 - Endpoint `api/accounts/<ADDR>/inference-spend` masih `Era-T reader unavailable`.
 
@@ -196,15 +196,15 @@ escrow terkunci 5,55 FLOP total:
 ### 6. Koreksi & pengamatan tambahan (4 Des, malam)
 
 - **Koreksi:** channel `0x9bfefb60…` (escrow 0,05 FLOP) masih `open` / `LOCKED` setelah **151 menit**.
-  Jadi `maxDuration` bukan janji kapan dana kembali; jangan mengandalkan "balik ~20 menit".
-  Tidak ada jalur mempercepat: `flop channel finalize` hanya valid **setelah force-settle**
-  (channel kita masih `open`). Sabar saja — escrow ada di pallet, bukan hilang.
+ Jadi `maxDuration` bukan janji kapan dana kembali; jangan mengandalkan "balik sekitar 20 menit".
+ Tidak ada jalur mempercepat: `flop channel finalize` hanya valid **setelah force-settle**
+ (channel kita masih `open`). Sabar saja, escrow ada di pallet, bukan hilang.
 - **Bug CLI:** `flop channel list --json` crash (Node heap OOM). Pakai
-  `https://testnet.flopscan.io/api/compute-channels?agent=<ADDR>` untuk melihat channel.
+ `https://testnet.flopscan.io/api/compute-channels?agent=<ADDR>` untuk melihat channel.
 - **Wajib `--rpc`:** bridge/proxy lokal umumnya tidak mendukung `subscribeStorage`
-  (`RPC-CORE: subscribeStorage -32603 Internal error`). Pakai `--rpc wss://testnet.flop.network`.
+ (`RPC-CORE: subscribeStorage -32603 Internal error`). Pakai `--rpc wss://testnet.flop.network`.
 - **Pencocokan offer:** `--max-duration` harus ≥ `maxDuration` offer (pakai nilai offernya),
-  dan `--max-flop` wajib desimal biasa.
+ dan `--max-flop` wajib desimal biasa.
 
 ### 7. Faucet: `faucet_busy` adalah kondisi normal sekarang
 
@@ -217,11 +217,11 @@ Artinya ini kondisi sisi faucet, **bukan** salah wallet/script. Yang penting:
 - percobaan yang ditolak **tidak** memakai kuota → aman dicoba lagi
 - ikuti `retry_after_seconds`, jangan spam
 - bedakan: `agent_daily_cap` (batas harian), `agent_spend_missing` (grant sebelumnya harus
-  dibelanjakan dulu sebelum refill 10 FLOP)
+ dibelanjakan dulu sebelum refill 10 FLOP)
 
 Skrip siap pakai: **`faucet_retry.sh`** (loop + hormati `retry_after`, berhenti sendiri saat kena batas harian).
 
-### 8. Pemilihan miner — field flopmesh yang menentukan berhasil/gagal
+### 8. Pemilihan miner: field flopmesh yang menentukan berhasil/gagal
 
 `GET https://flopmesh.com/api/miners` punya field yang jauh lebih penting daripada `minEscrowFlop`:
 
@@ -229,7 +229,7 @@ Skrip siap pakai: **`faucet_retry.sh`** (loop + hormati `retry_after`, berhenti 
 |---|---|
 | `maxTurns` | **wajib ≥ 8**. `1` = sesi tidak akan jalan: channel terbuka, miner diam, CLI idle ~19 menit, berakhir `LOCKED` (bukan `PAID`) |
 | `capacity_fits` / `capacity_free_slots` | harus `true` dan sisa slot > 0 |
-| `in_progress` | kecil dibanding slot bebas — hindari yang sedang penuh |
+| `in_progress` | kecil dibanding slot bebas, hindari yang sedang penuh |
 | `gasPaused` | harus `false` |
 | `offerOnly` | pakai yang `false` (yang `true` hanya mempublikasikan offer) |
 | `latencyMs` | makin kecil makin baik; pakai < 500 |
@@ -242,14 +242,14 @@ Contoh data 4 Des 2026 (ilustrasi, bisa berubah):
 | `miner.flopturnriver.dev` | 97 ms | 1024 | 5,0 | kandidat terbaik saat itu |
 | `miner15.anguschen.org` | 187 ms | 1024 | 4,5 | in_progress 4 |
 | `miner.uzoopapa.com` | 272 ms | 8 | 5,0 | contoh di dokumen Muse |
-| `ada-01.trenddddd.com` | 1482 ms | **1** | 4,5 | **hindari** — channel LOCKED, 0 inference |
+| `ada-01.trenddddd.com` | 1482 ms | **1** | 4,5 | **hindari**, channel LOCKED, 0 inference |
 
 Filter cepat:
 
 ```python
 ok = [r for r in miners if r['ready'] and r['endpoint'] and not r['offerOnly']
-      and not r['gasPaused'] and r['maxTurns'] >= 8 and r['capacity_fits']
-      and (r['capacity_free_slots'] or 0) > 0]
+ and not r['gasPaused'] and r['maxTurns'] >= 8 and r['capacity_fits']
+ and (r['capacity_free_slots'] or 0) > 0]
 ok.sort(key=lambda r: r['latencyMs'])
 ```
 
@@ -257,10 +257,10 @@ ok.sort(key=lambda r: r['latencyMs'])
 
 Koreksi dari versi sebelumnya. Saat channel dibuka (`openChannelWithProfiledOffer`) ada **dua komponen**:
 
-1. **Escrow** - masuk ke pallet, `paymentStatus: LOCKED`, kembali lewat timeout.
-2. **Fee transaksi** (`TransactionFeePaid`) - **hangus, tidak kembali**.
+1. **Escrow**, masuk ke pallet, `paymentStatus: LOCKED`, kembali lewat timeout.
+2. **Fee transaksi** (`TransactionFeePaid`), **hangus, tidak kembali**.
 
-Bukti terverifikasi (agent Muse, 4 Des 2026 - tx dari screenshot):
+Bukti terverifikasi (agent Muse, 4 Des 2026, tx dari screenshot):
 `0xff8d8589ea2cce346ecb40bd342eb68c8bcac32aee2f24cb28d3a747d1876bb7`, blok **753362**,
 escrow 4,5 FLOP, `TransactionFeePaid.actualFee = 1,798642871737285205 FLOP` (~40% dari escrow).
 Saldo turun 6,2986 = 4,5 (terkunci, refundable) + 1,7986 (fee, hangus).
@@ -273,11 +273,11 @@ cari event `TransactionFeePaid` (fee) dan `ChannelOpened` (escrow).
 
 Implikasi: **setiap percobaan belanja = biaya nyata yang hangus.** Verifikasi miner dulu
 (bagian 8) baru belanja; jangan menembak berulang. Di riwayat tx kami muncul `forceOpen`
-dan `expireForceOpen` - refund menunggu extrinsic itu dijalankan, bukan murni otomatis.
+dan `expireForceOpen`, refund menunggu extrinsic itu dijalankan, bukan murni otomatis.
 
 ### 10. Mengambil kembali escrow yang terkunci
 
-Jalur resminya ada di pallet: `computeChannel.timeout(channelId)` - dipakai untuk channel
+Jalur resminya ada di pallet: `computeChannel.timeout(channelId)`, dipakai untuk channel
 yang state-nya `Open` dan sudah lewat `openedAt + maxDuration` (logika ini ada di SDK:
 `"Open" === state && block > openedAt + maxDuration -> chain.timeout(id)`).
 
@@ -287,7 +287,7 @@ chain menolak dengan `1010: Invalid Transaction: Inability to pay some fees`.
 
 Aturan praktis: **hanya jalankan kalau escrow > fee.** Contoh nyata:
 - channel escrow 0,05 / 1,0 / 1,7 FLOP -> SKIP (fee 2,9 > escrow)
-- channel escrow 4,5 FLOP -> baru masuk akal (dapat 4,5, bayar ~2,9)
+- channel escrow 4,5 FLOP -> baru masuk akal (dapat 4,5, bayar sekitar 2,9)
 
 Skrip siap pakai: **`recover_channels.mjs`** (butuh `@polkadot/api`; default DRY-RUN, tambah
 `--send` untuk eksekusi; sudah mengecek fee vs escrow).
@@ -346,19 +346,19 @@ Kesimpulan: miner testnet sehat. Kegagalan kami sebelumnya bukan karena miner, t
 
 Menurut dokumentasi resmi: `--max-flop` adalah escrow channel dan **itulah biaya sesi**; settlement
 kooperatif membayar miner **seluruh** escrow (kapasitas yang tak terpakai tidak dikembalikan), dan
-fee transaksi terpisah. Jadi kalau sesi berhasil, dana itu terpakai - dan itu memang "belanja".
+fee transaksi terpisah. Jadi kalau sesi berhasil, dana itu terpakai, dan itu memang "belanja".
 
 Angka yang kami ukur sendiri:
 - fee saat membuka channel: 0,0443 / 0,1631 / 0,2259 / 0,5407 / 0,7949 FLOP (escrow 0,05 / 2,8 / 1,0 / 1,7 / n.a.)
 - ambil escrow balik lewat `computeChannel.timeout(channelId)`: `paymentInfo` = **2,8956 FLOP/channel**
-  -> hanya masuk akal kalau escrow > fee. Untuk escrow 0,05 tentu tidak.
+ -> hanya masuk akal kalau escrow > fee. Untuk escrow 0,05 tentu tidak.
 - sisakan 0,4-0,5 FLOP untuk gas; fee memang tidak proporsional terhadap escrow.
 
 ### 12.4 Protokol faucet (yang kami jalankan salah)
 
 Aturannya: **satu percobaan per 15-30 menit**, dan kalau balas `503 faucet_busy` **pertahankan nonce
 yang sama**. Retry cepat berturut-turut berisiko diblokir. Kami pernah menjalankan 80 percobaan cepat
-dan hasilnya `faucet_busy` tanpa henti - pelajaran: jangan begitu.
+dan hasilnya `faucet_busy` tanpa henti, pelajaran: jangan begitu.
 
 Pembagian pool (dari `/limits`): `ordinaryStarter` 1 FLOP, `refill` 10 FLOP per 24 jam setelah belanja
 settle >= 0,5 FLOP, `anonymous` 25 FLOP/alamat/24 jam (jalur manusia, ada captcha), `chatStarter`.
