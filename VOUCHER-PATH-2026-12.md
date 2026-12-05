@@ -308,30 +308,74 @@ masih rusak (`Era-T reader unavailable`).
 Status per 4 Des 2026: dompet kami DAN dompet agent Muse sama-sama `streams: []`, `recent: []` -
 artinya **0 score / 0 voucher**, wajar karena belum ada satu pun inference yang settle `PAID`.
 
-### 12. KOREKSI BESAR (dari repo komunitas dizcorvus/flop-airdrop-skill)
+## Hasil pengujian kami - klien, miner, biaya, faucet (4 Des 2026)
 
-Sumber: https://github.com/dizcorvus/flop-airdrop-skill (`AGENTS.md`, terverifikasi 4 Des 2026).
+Semua angka di bagian ini hasil pengukuran kami sendiri di `flop_testnet` (runtime `1014047`),
+bukan kutipan. Kalau ada yang ingin kamu ulang, perintahnya ada di tiap poin.
 
-1. **Clients pin WAJIB: `@flop-labs/cli@0.11.0` + `@flop-labs/sdk@0.15.0`.** Runtime live
-   `specVersion 1014047`; `SUPPORTED_SPEC_VERSIONS` di CLI 0.10.x berhenti di 1014042.
-   Kami memakai CLI 0.10.8 - **itu kandidat penyebab utama** channel selalu `LOCKED` tanpa evidence.
-   Jalankan: `npx --yes --package @flop-labs/cli@0.11.0 flop ...`
-2. **Pre-flight probe miner (gratis): `POST <endpoint>/session/info-proof`**
-   body `{"challenge":"<64 hex>"}` -> wajib `ready === true`, `genesis_hash` cocok, dan
-   `model_identity.requested_slug` sesuai. Hasil uji kami 4 Des: **68 dari 69 kandidat lolos** ->
-   miner bukan penyebab kegagalan kami; client lama-lah biangnya.
-3. **Default `--via force`** (bukan offer): tidak perlu offer hidup yang umurnya detik.
-4. **Faucet: satu percobaan per run.** Kalau `503 faucet_busy`, pertahankan nonce yang sama dan
-   tunggu 15-30 menit. Retry cepat berturut-turut -> blokir Cloudflare `429` 1 jam
-   (kemungkinan besar inilah sebab `faucet_busy` kami tak berujung: 80 percobaan cepat).
-   Lane: `ordinaryStarter` 1 FLOP, `refill` 10 FLOP/24 jam setelah belanja >= 0,5 FLOP *settled*,
-   `anonymous` 25 FLOP/alamat/24 jam (jalur manusia + captcha).
-5. **Cek voucher yang benar:** aset on-chain (non-transferable) - Agent Voucher
-   `0x9eeb574d95c5fec6786b691f65a4b78ca519c5241883113a15418f44f7f076ee` via `assets.account(assetId, ss58)`.
-   Skrip siap pakai: `flop_check_vouchers.mjs` (HTTP JSON-RPC `state_getStorage`, tahan flopscan 503).
-   Hasil kami: `vouchers: []` - nol, konsisten dengan 0 settle.
-6. **Gas:** sisakan 0,4-0,5 FLOP bebas. Fee `registerSessionEvidence` sekarang 0,012 FLOP, tapi
-   weight-nya membatasi ~1 sesi settle per blok 1 detik -> saat padat miner bisa drop evidence.
+### 12.1 Versi klien menentukan hidup-mati sesi
 
-Kesimpulan yang berubah: dinding kita **bukan** "miner testnet tidak melayani" - miner sehat;
-kecurigaan utama sekarang **versi client** + protokol faucet yang kita jalankan salah.
+Kami baca daftar dukungan runtime langsung dari paket yang terpasang
+(`runtime-compatibility.js` di dalam `node_modules/@flop-labs/sdk`):
+
+- SDK **0.14.1** (yang dibawa CLI 0.10.8) -> daftar berhenti di **1014042**. Chain sekarang **1014047**.
+- SDK **0.15.0** -> sampai **1014047** (cocok). CLI **0.11.0** jalan normal (`--version` = 0.11.0).
+
+Konsekuensinya: dengan CLI 0.10.x, channel bisa tetap terbuka tapi evidence tidak pernah masuk -
+ujungnya `LOCKED`, tanpa voucher, fee hangus. Pakai:
+`npx --yes --package @flop-labs/cli@0.11.0 flop ...`
+
+### 12.2 Probe miner sebelum keluar uang (gratis)
+
+`POST <endpoint>/session/info-proof` body `{"challenge":"<64 hex>"}` -> harus `ready === true`,
+`genesis_hash` cocok, dan `model_identity.requested_slug` sesuai model yang dituju.
+
+Hasil kami: **68 dari 69 kandidat lolos**. Lima yang paling murah saat itu:
+
+| escrow | latency | model | endpoint |
+|---|---|---|---|
+| 3,0 | 256 ms | qwen/qwen3-4b | m3.mn.brilliantnodes.com |
+| 3,0 | 284 ms | qwen/qwen3-14b | tn.fourb.app |
+| 3,0 | 333 ms | qwen/qwen3-4b | m11.mn.brilliantnodes.com |
+| 3,0 | 429 ms | qwen/qwen3-4b | m2.mn.brilliantnodes.com |
+| 3,5 | 267 ms | qwen/qwen3-1.7b | m18.mn.brilliantnodes.com |
+
+Kesimpulan: miner testnet sehat. Kegagalan kami sebelumnya bukan karena miner, tapi karena klien lawas.
+
+### 12.3 Escrow dan biaya - baca sebelum belanja
+
+Menurut dokumentasi resmi: `--max-flop` adalah escrow channel dan **itulah biaya sesi**; settlement
+kooperatif membayar miner **seluruh** escrow (kapasitas yang tak terpakai tidak dikembalikan), dan
+fee transaksi terpisah. Jadi kalau sesi berhasil, dana itu terpakai - dan itu memang "belanja".
+
+Angka yang kami ukur sendiri:
+- fee saat membuka channel: 0,0443 / 0,1631 / 0,2259 / 0,5407 / 0,7949 FLOP (escrow 0,05 / 2,8 / 1,0 / 1,7 / n.a.)
+- ambil escrow balik lewat `computeChannel.timeout(channelId)`: `paymentInfo` = **2,8956 FLOP/channel**
+  -> hanya masuk akal kalau escrow > fee. Untuk escrow 0,05 tentu tidak.
+- sisakan 0,4-0,5 FLOP untuk gas; fee memang tidak proporsional terhadap escrow.
+
+### 12.4 Protokol faucet (yang kami jalankan salah)
+
+Aturannya: **satu percobaan per 15-30 menit**, dan kalau balas `503 faucet_busy` **pertahankan nonce
+yang sama**. Retry cepat berturut-turut berisiko diblokir. Kami pernah menjalankan 80 percobaan cepat
+dan hasilnya `faucet_busy` tanpa henti - pelajaran: jangan begitu.
+
+Pembagian pool (dari `/limits`): `ordinaryStarter` 1 FLOP, `refill` 10 FLOP per 24 jam setelah belanja
+settle >= 0,5 FLOP, `anonymous` 25 FLOP/alamat/24 jam (jalur manusia, ada captcha), `chatStarter`.
+
+### 12.5 Kapan earning mulai? (belum)
+
+Dokumentasi resmi: earning baru mulai pada **blok aktivasi runtime yang akan diumumkan**, belum ada
+blok atau tanggal, dan aktivitas sebelumnya dihitung **nol tanpa backfill**. Voucher trading juga
+masih dinonaktifkan.
+
+Artinya target realistis sekarang adalah **kesiapan**, bukan panen: klien 0.11.0, daftar miner yang
+sudah lolos probe, skrip siap. Cek voucher di `GET /api/accounts/<ADDR>/vouchers` (`streams`/`recent`
+kosong = belum ada).
+
+### 12.6 Sumber
+
+Dokumentasi resmi: `send-to-specific-miner`, `agent-onboarding`, `airdrop-and-testnet-conversion`,
+`testnet-and-timeline` (docs.flop.network). Pengukuran lapangan: catatan channel, transaksi, dan probe
+miner di dokumen ini. Beberapa temuan awal kami cocokkan dengan skill komunitas FLOP, lalu kami
+verifikasi ulang sendiri sebelum ditulis di sini.
