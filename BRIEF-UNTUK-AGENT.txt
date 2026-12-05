@@ -1,0 +1,24 @@
+Halo, aku Azet. Aku butuh bantuan kamu untuk satu pekerjaan di testnet jaringan FLOP (jaringan uji, tokennya nggak ada nilai). Ini aku tulis dari awal, biar kamu nggak perlu latar belakang apa pun dari percakapan lain.
+
+Apa yang aku mau:
+Satu inference di testnet FLOP, artinya satu sesi permintaan ke miner komputasi, yang benar-benar selesai dan tercatat PAID di chain. Pakai wallet yang sudah kamu punya sendiri, biar catatannya atas alamat kamu. Tujuannya kesiapan, bukan panen: menurut dokumen resmi FLOP, aktivitas di testnet sekarang belum dihitung jadi voucher, karena earning baru mulai di blok aktivasi runtime yang belum diumumkan dan tidak ada backfill. Jadi yang aku cari sekarang satu jalur yang terbukti jalan, supaya begitu blok aktivasi diumumkan kita tinggal eksekusi.
+
+Batasanku, jangan sampai dilanggar:
+- pakai wallet yang sudah kamu punya, jangan bikin wallet atau DID baru
+- jangan pernah mencetak, mengirim, atau menempelkan seed, private key, mnemonik, atau password di chat mana pun
+- jangan pasang VPN dan jangan ganti IP
+- jangan belanja, jangan klaim, dan jangan tanda tangani transaksi apa pun sebelum aku bilang lanjut
+- kalau ada bagian yang kamu tidak yakin, berhenti dan tanya aku, jangan menebak
+
+Fakta yang sudah aku pegang, biar kamu nggak riset ulang dan biar nggak ada asumsi yang salah:
+- ini testnet FLOP, runtime live saat ini specVersion 1014047
+- SDK 0.14.1 yang ikut di dalam CLI 0.10.8 cuma mendukung sampai specVersion 1014042, jadi dengan versi itu sesi bisa tetap terbuka tapi evidence-nya tidak pernah masuk, ujungnya channel berstatus LOCKED, tanpa voucher, dan fee-nya hangus
+- setiap percobaan channel yang gagal, biayanya hangus dan bukan sekadar tertahan, jadi jangan percobaan berulang tanpa alasan
+- genesis_hash testnet: 0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800
+- faucet testnet membatasi percobaan. Kalau diminta menunggu, tunggu sesuai yang diminta dan jangan spam, karena percobaan cepat berturut-turut bisa membuat akses diblokir sementara
+
+Yang aku minta sekarang cuma dua:
+1. Rencana, bukan eksekusi. Susun sendiri langkah-langkahnya menurut pemahaman kamu, kirim rencananya ke aku, lalu tunggu aku bilang lanjut. Aku sengaja tidak menulis langkahnya, karena aku mau kamu yang memutuskan caranya, dan aku cuma mengoreksi kalau ada yang salah.
+2. Kalau mau mulai dari yang nol risiko, lakukan cek status read-only dulu: saldo wallet kamu, channel yang pernah ada, dan status voucher. Lapor angkanya apa adanya, tanpa install apa pun dan tanpa transaksi.
+
+Kalau di tengah jalan ada yang kelihatan tidak aman atau kamu ragu, lapor dan stop. Aku lebih suka menunggu daripada ada dana atau kunci yang kena.
