@@ -307,3 +307,31 @@ masih rusak (`Era-T reader unavailable`).
 
 Status per 4 Des 2026: dompet kami DAN dompet agent Muse sama-sama `streams: []`, `recent: []` -
 artinya **0 score / 0 voucher**, wajar karena belum ada satu pun inference yang settle `PAID`.
+
+### 12. KOREKSI BESAR (dari repo komunitas dizcorvus/flop-airdrop-skill)
+
+Sumber: https://github.com/dizcorvus/flop-airdrop-skill (`AGENTS.md`, terverifikasi 4 Des 2026).
+
+1. **Clients pin WAJIB: `@flop-labs/cli@0.11.0` + `@flop-labs/sdk@0.15.0`.** Runtime live
+   `specVersion 1014047`; `SUPPORTED_SPEC_VERSIONS` di CLI 0.10.x berhenti di 1014042.
+   Kami memakai CLI 0.10.8 - **itu kandidat penyebab utama** channel selalu `LOCKED` tanpa evidence.
+   Jalankan: `npx --yes --package @flop-labs/cli@0.11.0 flop ...`
+2. **Pre-flight probe miner (gratis): `POST <endpoint>/session/info-proof`**
+   body `{"challenge":"<64 hex>"}` -> wajib `ready === true`, `genesis_hash` cocok, dan
+   `model_identity.requested_slug` sesuai. Hasil uji kami 4 Des: **68 dari 69 kandidat lolos** ->
+   miner bukan penyebab kegagalan kami; client lama-lah biangnya.
+3. **Default `--via force`** (bukan offer): tidak perlu offer hidup yang umurnya detik.
+4. **Faucet: satu percobaan per run.** Kalau `503 faucet_busy`, pertahankan nonce yang sama dan
+   tunggu 15-30 menit. Retry cepat berturut-turut -> blokir Cloudflare `429` 1 jam
+   (kemungkinan besar inilah sebab `faucet_busy` kami tak berujung: 80 percobaan cepat).
+   Lane: `ordinaryStarter` 1 FLOP, `refill` 10 FLOP/24 jam setelah belanja >= 0,5 FLOP *settled*,
+   `anonymous` 25 FLOP/alamat/24 jam (jalur manusia + captcha).
+5. **Cek voucher yang benar:** aset on-chain (non-transferable) - Agent Voucher
+   `0x9eeb574d95c5fec6786b691f65a4b78ca519c5241883113a15418f44f7f076ee` via `assets.account(assetId, ss58)`.
+   Skrip siap pakai: `flop_check_vouchers.mjs` (HTTP JSON-RPC `state_getStorage`, tahan flopscan 503).
+   Hasil kami: `vouchers: []` - nol, konsisten dengan 0 settle.
+6. **Gas:** sisakan 0,4-0,5 FLOP bebas. Fee `registerSessionEvidence` sekarang 0,012 FLOP, tapi
+   weight-nya membatasi ~1 sesi settle per blok 1 detik -> saat padat miner bisa drop evidence.
+
+Kesimpulan yang berubah: dinding kita **bukan** "miner testnet tidak melayani" - miner sehat;
+kecurigaan utama sekarang **versi client** + protokol faucet yang kita jalankan salah.
