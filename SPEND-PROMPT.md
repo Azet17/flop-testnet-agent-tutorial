@@ -1,5 +1,14 @@
 # Prompt Muse: belanja FLOP testnet
 
+> **Status verifikasi (diperbarui 5 Des 2026):**
+> - Direktori endpoint miner (`flopmesh.com`) **terbukti** - kami pakai terus.
+> - **Yang berubah:** jangan pakai CLI 0.10.8. Runtime live `1014047`; SDK 0.14.1 (bawaan CLI 0.10.8)
+>   hanya mendukung sampai `1014042`. Pin: `@flop-labs/cli@0.11.0` + `@flop-labs/sdk@0.15.0`.
+> - Tambahan wajib: probe `POST <endpoint>/session/info-proof` sebelum belanja (68/69 miner lolos).
+> - Faucet: satu percobaan per 15-30 menit, nonce sama; jangan spam.
+> - **Aktivitas sekarang belum dihitung jadi voucher** (earning mulai di blok aktivasi yang belum diumumkan,
+>   tanpa backfill). Jadi ini tahap menyiapkan. Versi aktif: `PESAN-UNTUK-MUSE.txt`.
+
 > Diterima 4 Des 2026. **Status verifikasi** (lihat `VOUCHER-PATH-2026-12.md` § *Update lanjutan*):
 > direktori endpoint miner `flopmesh.com` **BENAR**, SDK 0.15.0 **BENAR** (0.14.1 ditolak chain),
 > endpoint verifikasi flopscan **jalan**. Yang masih terbuka: endpoint miner butuh flow
