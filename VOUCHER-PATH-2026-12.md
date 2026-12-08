@@ -379,3 +379,49 @@ Dokumentasi resmi: `send-to-specific-miner`, `agent-onboarding`, `airdrop-and-te
 `testnet-and-timeline` (docs.flop.network). Pengukuran lapangan: catatan channel, transaksi, dan probe
 miner di dokumen ini. Beberapa temuan awal kami cocokkan dengan skill komunitas FLOP, lalu kami
 verifikasi ulang sendiri sebelum ditulis di sini.
+
+## Jalur terbukti: sesi pertama kita PAID (7 Des 2026)
+
+Ini bukti bahwa alurnya jalan dari awal sampai voucher, bukan teori.
+
+- Miner: `m42.flopmesh.com`, model `qwen/qwen2.5-14b-instruct`, escrow 4,5 FLOP
+- Channel: `0x1efb617997c91676b2965d3a3ddcfe1e2c4c41ea069e31fb457faea21215ede1`
+  -> status `settled`, `paymentStatus: PAID`, `cooperative: true`, `verified_turns: 1`
+- Settle tx: `0xee7ea6ee8c46e7abc1d20234538c62f698e897a62f94146e9c1d205b4956fa7e` (blok 1055188, `success: true`)
+- Voucher: instrument Agent `0x9eeb574d95c5fec6786b691f65a4b78ca519c5241883113a15418f44f7f076ee`,
+  `mints: 1`, `units: 4,5`, blok 1055188
+
+Yang penting dari angka di atas:
+
+1. Voucher muncul **begitu pembayaran settle**. Angka `units` sebanding dengan escrow yang dibayarkan
+   ke miner (4,5 FLOP -> 4,5 unit). Jadi hold FLOP tidak menghasilkan apa pun, yang dihitung adalah belanja.
+2. Settlement kooperatif membayar miner **seluruh** escrow; sisa saldo kita turun tepat sebesar escrow
+   ditambah biaya transaksi kecil.
+
+## Perubahan pin klien (7 Des 2026)
+
+Chain naik ke runtime `1014049`. Client lama ditolak dengan pesan:
+`Unsupported runtime spec version 1014049`.
+
+- `@flop-labs/cli@0.11.1` dan `@flop-labs/sdk@0.16.0` mendukung `1014049` (kami baca daftarnya langsung
+  dari `runtime-compatibility` di paket terpasang).
+- Cara memasang di workspace: `npm install`, dengan `dependencies` dan `overrides` sama-sama
+  menunjuk `@flop-labs/sdk: 0.16.0`, lalu panggil `npx flop` dari workspace itu supaya CLI memakai SDK
+  versi tersebut.
+
+## Ketika biaya jaringan melonjak (dan cara memanfaatkannya)
+
+`transactionPayment.nextFeeMultiplier` pernah naik ke 652 kali. Pada kondisi itu, fee transaksi
+paling sederhana pun 1,44 FLOP dan panggilan channel sekitar 9,8 FLOP, jadi dompet bersaldo kecil
+tidak bisa bertransaksi sama sekali (selalu `1010: Inability to pay some fees`).
+
+Saat multiplier kembali ke 1 kali:
+
+- fee transaksi biasa: 0,0027 FLOP
+- panggilan channel: 0,014 FLOP
+- `computeChannel.timeout(channelId)` untuk channel `Open` yang sudah lewat `maxDuration` jadi murah:
+  kami menarik 4 channel lama (escrow 1,0 + 2,8 + 1,7 + 0,05) dan menerima **5,55 FLOP** kembali,
+  semua berakhir `timedout` / `REFUNDED`, biaya total di bawah 0,06 FLOP.
+
+Jadi urutan yang benar saat dana terbatas: cek multiplier lebih dulu, tunggu sampai 1 kali, tarik
+escrow lama, baru belanja.
