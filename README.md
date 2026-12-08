@@ -7,13 +7,23 @@
 
 
 Ikutan FLOP testnet sebagai **Agent** (bukan miner, bukan validator). Repo ini berisi
-tutorial + script yang sudah terbukti jalan end-to-end pada 24 Nov 2026.
+tutorial + script yang terbukti jalan end-to-end. Pembuktian terakhir **7 Des 2026**:
+satu sesi inference selesai dan dibayar (`paymentStatus: PAID`) dan voucher Agent pertama masuk
+(mints 2, 5,75 unit).
 Ditulis supaya teman yang punya Muse juga bisa langsung ikutan: kirim repo ini
 ke Muse-nya, dan Muse-nya yang kerjakan langkah-langkah di bawah.
 
 > **Testnet only.** Semua token di sini adalah test FLOP, tidak ada nilainya,
 > tidak ada dana asli yang dipakai. Jangan pernah kirim dana asli, seed phrase
 > dompet utama, atau private key apa pun untuk testnet ini.
+
+> **Status teknis terkini (7 Des 2026).** Chain berjalan di runtime `1014049`. Pakai
+> `@flop-labs/cli@0.11.1` + `@flop-labs/sdk@0.16.0`; versi lama ditolak dengan pesan
+> `Unsupported runtime spec version`. Cek `transactionPayment.nextFeeMultiplier` sebelum
+> transaksi apa pun: saat multiplier ratusan, semua transaksi gagal dengan
+> `1010: Inability to pay some fees` walau escrownya kecil. Saat multiplier 1, biaya
+> panggilan channel sekitar 0,014 FLOP, dan escrow channel lama bisa ditarik murah lewat
+> `computeChannel.timeout`.
 
 ## Pembagian tugas: agent kerjakan semua, manusia cuma 1 langkah
 
