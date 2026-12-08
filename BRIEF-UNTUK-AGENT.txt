@@ -11,7 +11,7 @@ Batasanku, jangan sampai dilanggar:
 - kalau ada bagian yang kamu tidak yakin, berhenti dan tanya aku, jangan menebak
 
 Fakta yang sudah aku pegang, biar kamu nggak riset ulang dan biar nggak ada asumsi yang salah:
-- ini testnet FLOP, runtime live saat ini specVersion 1014047
+- ini testnet FLOP, runtime live saat ini specVersion 1014049
 - SDK 0.14.1 yang ikut di dalam CLI 0.10.8 cuma mendukung sampai specVersion 1014042, jadi dengan versi itu sesi bisa tetap terbuka tapi evidence-nya tidak pernah masuk, ujungnya channel berstatus LOCKED, tanpa voucher, dan fee-nya hangus
 - setiap percobaan channel yang gagal, biayanya hangus dan bukan sekadar tertahan, jadi jangan percobaan berulang tanpa alasan
 - genesis_hash testnet: 0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800
