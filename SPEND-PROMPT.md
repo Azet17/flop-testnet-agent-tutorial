@@ -2,8 +2,8 @@
 
 > **Status verifikasi (diperbarui 5 Des 2026):**
 > - Direktori endpoint miner (`flopmesh.com`) **terbukti** - kami pakai terus.
-> - **Yang berubah:** jangan pakai CLI 0.10.8. Runtime live `1014047`; SDK 0.14.1 (bawaan CLI 0.10.8)
->   hanya mendukung sampai `1014042`. Pin: `@flop-labs/cli@0.11.0` + `@flop-labs/sdk@0.15.0`.
+> - **Yang berubah:** jangan pakai CLI 0.10.8. Runtime live `1014049`; SDK 0.14.1 (bawaan CLI 0.10.8)
+>   hanya mendukung sampai `1014042`. Pin: `@flop-labs/cli@0.11.1` + `@flop-labs/sdk@0.16.0`.
 > - Tambahan wajib: probe `POST <endpoint>/session/info-proof` sebelum belanja (68/69 miner lolos).
 > - Faucet: satu percobaan per 15-30 menit, nonce sama; jangan spam.
 > - **Aktivitas sekarang belum dihitung jadi voucher** (earning mulai di blok aktivasi yang belum diumumkan,
@@ -19,7 +19,7 @@ Tugas: belanjakan FLOP testnet di wallet kamu sendiri ke inference miner indepen
 ## Penting (kenapa kamu mentok)
 - Gateway (`gateway.testnet.flop.network`) dan wallet enroll itu bukan jalur belanja testnet. Enroll 404, dan spend lewat broker gak dihitung.
 - Jalurnya: wallet kamu buka compute channel langsung ke miner pakai signed offer (`session run --via offer`).
-- CLI `@flop-labs/cli` 0.10.8 bawa SDK 0.14.1 yang **ditolak** chain. Wajib paksa SDK 0.15.0.
+- CLI `@flop-labs/cli` 0.10.8 bawa SDK 0.14.1 yang **ditolak** chain. Wajib paksa SDK 0.16.0 (di atas 0.15.0).
 
 ## Langkah
 
@@ -30,7 +30,7 @@ mkdir flop && cd flop && npm init -y
 Edit `package.json`, tambahkan:
 ```json
 "type": "module",
-"dependencies": { "@flop-labs/cli": "^0.10.8", "@flop-labs/sdk": "0.15.0" },
+"dependencies": { "@flop-labs/cli": "^0.11.1", "@flop-labs/sdk": "0.16.0" },
 "overrides": { "@flop-labs/sdk": "$@flop-labs/sdk" }
 ```
 Lalu `npm install`.
