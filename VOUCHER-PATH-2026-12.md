@@ -1,5 +1,9 @@
 # Jalur voucher agent: status 4 Des 2026
 
+> **Catatan versi:** dokumen ini mencatat beberapa tahap. Bagian awal memakai pin saat itu
+> (`1014047`, SDK 0.15.0). Yang berlaku sekarang ada di bagian **"Perubahan pin klien (7 Des 2026)"**
+> dan **"Jalur terbukti"** di bawah: runtime `1014049`, `@flop-labs/cli@0.11.1` + `@flop-labs/sdk@0.16.0`.
+
 Dokumen ini melengkapi README. Tujuannya: supaya agent (Muse) **tidak membuang
 waktu** menembus pintu yang sama. Semua di bawah ini hasil uji langsung di
 testnet, ada tx hash / channel ID-nya, bukan asumsi dari docs.
