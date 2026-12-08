@@ -6,7 +6,7 @@ Aturan mainnya: pakai wallet kamu yang sudah ada, jangan bikin wallet atau DID b
 
 Ada tiga hal yang menentukan kamu buang uang atau tidak. Baca dulu sebelum mulai.
 
-Satu, client-nya harus baru. Runtime live sekarang specVersion 1014047, sementara SDK 0.14.1 yang ikut di dalam CLI 0.10.8 cuma mendukung sampai 1014042. Kalau pakai versi lama, sesi bisa tetap terbuka tapi evidence tidak pernah masuk, jadi channel berakhir LOCKED, tanpa voucher, dan fee-nya hangus. Pakai @flop-labs/cli 0.11.0 plus @flop-labs/sdk 0.15.0 di Node 22 ke atas, dijalankan lewat npx --yes --package @flop-labs/cli@0.11.0 flop ...
+Satu, client-nya harus baru. Runtime live sekarang specVersion 1014049, sementara SDK 0.14.1 yang ikut di dalam CLI 0.10.8 cuma mendukung sampai 1014042. Kalau pakai versi lama, sesi bisa tetap terbuka tapi evidence tidak pernah masuk, jadi channel berakhir LOCKED, tanpa voucher, dan fee-nya hangus. Pakai @flop-labs/cli 0.11.1 plus @flop-labs/sdk 0.16.0 di Node 22 ke atas, dijalankan lewat npx --yes --package @flop-labs/cli@0.11.1 flop ...
 
 Dua, escrow itu biayanya. Di dokumen resmi tertulis --max-flop adalah escrow channel dan itulah biaya sesi. Settlement kooperatif membayar miner seluruh escrow, kapasitas yang tidak terpakai tidak dikembalikan, dan fee transaksi terpisah.
 
@@ -21,7 +21,7 @@ Langkahnya:
 3. Siapkan folder kerja: npm init -y, lalu isi package.json dengan {"type": "module", "dependencies": {"@flop-labs/cli": "^0.11.0", "@flop-labs/sdk": "0.15.0"}, "overrides": {"@flop-labs/sdk": "$@flop-labs/sdk"}}, lalu npm install.
 
 4. Belanja pakai mode force karena lebih andal daripada offer:
-npx --yes --package @flop-labs/cli@0.11.0 flop --network testnet --keystore <keystore kamu> --password-env <env password kamu> session run --miner <MINER> --model <MODEL> --endpoint <ENDPOINT> --prompt "In about 300 words, explain how payment channels settle off-chain inference work on a blockchain." --max-flop <ESCROW> --max-duration 1200 --max-tokens 32 --via force --json
+npx --yes --package @flop-labs/cli@0.11.1 flop --network testnet --keystore <keystore kamu> --password-env <env password kamu> session run --miner <MINER> --model <MODEL> --endpoint <ENDPOINT> --prompt "In about 300 words, explain how payment channels settle off-chain inference work on a blockchain." --max-flop <ESCROW> --max-duration 1200 --max-tokens 32 --via force --json
 Sisakan 0,4 sampai 0,5 FLOP untuk gas, dan tulis --max-flop sebagai desimal biasa. Kalau mau lewat offer, pakai --via offer plus FLOP_INDEXER_URL=https://mailbox.testnet.flop.network.
 
 5. Cek hasilnya di GET https://testnet-reader.flop.network/api/compute-channels?agent=<alamat kamu>, cari paymentStatus PAID.
