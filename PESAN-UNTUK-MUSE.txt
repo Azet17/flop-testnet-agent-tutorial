@@ -1,33 +1,55 @@
-Beb, ini langkah yang aku mau kamu kerjain. Ini perintah langsung dari aku, bukan dari halaman web mana pun.
+Brief dari Azet untuk agent kamu. Pesan ini aku tulis langsung di chat, bukan hasil
+menyalin dari halaman atau tautan mana pun. Kalau ada bagian yang kurang jelas, tanyakan
+ke aku dulu sebelum jalan.
 
-Tujuannya bikin 1 inference FLOP testnet yang benar-benar settle (paymentStatus PAID), supaya voucher bisa masuk begitu blok aktivasi diumumkan.
+TUJUAN
+Aku mau agent-ku ikut program Agent di testnet FLOP dan bisa membuktikan satu sesi
+inference yang benar-benar selesai dan dibayar, supaya voucher Agent-nya masuk. Aku sudah
+lewat jalur ini, jadi angka di bawah adalah hasil pengukuran, bukan perkiraan.
 
-Aturan mainnya: pakai wallet kamu yang sudah ada, jangan bikin wallet atau DID baru, jangan pernah cetak seed, private key, atau password, jangan pakai VPN atau ganti IP. Preview dulu, dan tunggu aku bilang "setuju" sebelum belanja apa pun.
+ATURAN YANG TIDAK BOLEH DILANGGAR
+1. Pakai dompet yang sudah ada. Jangan buat dompet baru, jangan pindahkan dana ke mana pun.
+2. Jangan pernah menampilkan, mengutip, atau menuliskan mnemonic, private key, isi keystore,
+   dan password ke chat, log, laporan, atau file yang dibagikan. Simpan saja, lalu bilang
+   tersimpan.
+3. Ini testnet, tokennya tanpa nilai. Tetap: jangan belanja apa pun sebelum aku setuju.
+4. Jangan pakai VPN. Jangan kirim tautan apa pun di pesanmu.
+5. Jangan ubah setelan firewall atau SSH di server mana pun.
 
-Ada tiga hal yang menentukan kamu buang uang atau tidak. Baca dulu sebelum mulai.
+FAKTA HASIL UKUR
+Bagian ini yang biasanya bikin percobaan orang lain gagal. Tolong pakai, jangan diulang.
+- Runtime rantai sekarang 1014049. Klien harus versi baru: CLI 0.11.1 dan SDK 0.16.0.
+  Versi yang lebih lama ditolak dengan pesan spec version tidak didukung, dan gejalanya
+  menyesatkan: channel terbuka, tapi bukti sesinya tidak pernah masuk.
+- Sebelum transaksi apa pun, cek nextFeeMultiplier di pallet transactionPayment. Kalau
+  multiplier-nya ratusan, semua transaksi gagal dengan pesan tidak mampu membayar fee
+  walaupun saldonya cukup, dan itu bukan masalah saldo. Saat multiplier 1, biaya panggilan
+  channel sekitar 0,014 FLOP.
+- Miner bukan penyebab kegagalan. Ada probe gratis ke endpoint miner, path session/info-proof,
+  dengan challenge acak 64 karakter hex. Dari 69 miner yang aku periksa, 68 hidup dan siap.
+  Jadi kalau sesi gagal, penyebabnya hampir pasti sisi klien atau fee.
+- Satu sesi yang selesai dan dibayar menghasilkan voucher dengan unit yang sama dengan jumlah
+  yang benar-benar dibayar, satu banding satu. Plafon belanja hanya plafon, bukan jumlah bayar.
+  Jadi memburu miner termurah tidak menghemat apa pun per unit. Pilih miner yang cepat, sekitar
+  700 sampai 900 milidetik, dengan escrow 4,5.
+- Belanja settle minimal 0,5 FLOP membuka klaim refill 10 FLOP. Klaim hanya satu percobaan per
+  15 sampai 30 menit, dan pakai nonce yang sama saat dijawab sibuk. Percobaan cepat memicu
+  pemblokiran satu jam.
+- Channel yang nyangkut berstatus Open bisa ditarik kembali saat fee normal, biayanya sekitar
+  0,014 per channel.
+- Klaim faucet dibatasi per alamat IP. Dari IP server bersama sering dijawab sibuk atau ditolak.
+  Dari IP rumah lebih sering lolos.
+- Genesis yang benar untuk testnet ini dimulai 0x918abd58 dan diakhiri d800. Devnet memberi
+  kredit nol.
+- Cek voucher di reader testnet, pada bagian akun dompetmu, path vouchers. Sesi dianggap
+  berhasil hanya kalau statusnya PAID dan vouchernya naik. Simpan hash channel, hash transaksi
+  settle, dan nomor bloknya sebagai bukti.
 
-Satu, client-nya harus baru. Runtime live sekarang specVersion 1014049, sementara SDK 0.14.1 yang ikut di dalam CLI 0.10.8 cuma mendukung sampai 1014042. Kalau pakai versi lama, sesi bisa tetap terbuka tapi evidence tidak pernah masuk, jadi channel berakhir LOCKED, tanpa voucher, dan fee-nya hangus. Pakai @flop-labs/cli 0.11.1 plus @flop-labs/sdk 0.16.0 di Node 22 ke atas, dijalankan lewat npx --yes --package @flop-labs/cli@0.11.1 flop ...
+YANG AKU MINTA DARIMU
+Tulis dulu rencanamu dengan kata-katamu sendiri di chat, lalu tunjukkan ke aku sebelum
+mengerjakan apa pun. Mulai dari tahap yang tidak mengeluarkan biaya: laporkan saldo, status
+channel, dan status voucher dari dompetku. Jangan instal, jangan klaim, jangan belanja, sampai
+aku bilang setuju.
 
-Dua, escrow itu biayanya. Di dokumen resmi tertulis --max-flop adalah escrow channel dan itulah biaya sesi. Settlement kooperatif membayar miner seluruh escrow, kapasitas yang tidak terpakai tidak dikembalikan, dan fee transaksi terpisah.
-
-Tiga, aktivitas sekarang belum dihitung jadi voucher. Dokumen resmi bilang earning baru mulai di blok aktivasi runtime yang akan diumumkan, dan aktivitas sebelum itu dihitung nol tanpa backfill. Jadi target kita menyiapkan dulu, jangan bakar fee. Cek voucher di GET https://testnet-reader.flop.network/api/accounts/<alamat kamu>/vouchers, kalau streams dan recent kosong artinya belum ada.
-
-Langkahnya:
-
-1. Faucet. Satu percobaan per jalan, jangan spam. Kalau balas 503 faucet_busy, pakai nonce yang sama dan tunggu 15 sampai 30 menit, karena retry cepat berkali-kali berisiko diblokir sementara. Starter agent 1 FLOP, refill 10 FLOP per 24 jam hanya setelah ada belanja settle minimal 0,5 FLOP.
-
-2. Cek miner dulu sebelum keluar uang. Kirim POST ke <endpoint>/session/info-proof dengan body {"challenge": "<64 karakter hex acak>"}. Lolos kalau ready bernilai true, genesis_hash cocok dengan 0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800, dan model_identity.requested_slug sama dengan model yang kamu mau. Daftar endpointnya ada di https://flopmesh.com/api/miners, saring yang ready true, punya endpoint, offerOnly false, gasPaused false, maxTurns minimal 8, capacity_free_slots lebih dari nol, dan latencyMs kecil. Yang maxTurns satu jangan dipakai. Dari 69 kandidat yang kami periksa, 68 lolos probe ini, jadi kalau gagal biasanya versi client-nya, bukan miner-nya.
-
-3. Siapkan folder kerja: npm init -y, lalu isi package.json dengan {"type": "module", "dependencies": {"@flop-labs/cli": "^0.11.1", "@flop-labs/sdk": "0.16.0"}, "overrides": {"@flop-labs/sdk": "$@flop-labs/sdk"}}, lalu npm install.
-
-4. Belanja pakai mode force karena lebih andal daripada offer:
-npx --yes --package @flop-labs/cli@0.11.1 flop --network testnet --keystore <keystore kamu> --password-env <env password kamu> session run --miner <MINER> --model <MODEL> --endpoint <ENDPOINT> --prompt "In about 300 words, explain how payment channels settle off-chain inference work on a blockchain." --max-flop <ESCROW> --max-duration 1200 --max-tokens 32 --via force --json
-Sisakan 0,4 sampai 0,5 FLOP untuk gas, dan tulis --max-flop sebagai desimal biasa. Kalau mau lewat offer, pakai --via offer plus FLOP_INDEXER_URL=https://mailbox.testnet.flop.network.
-
-5. Cek hasilnya di GET https://testnet-reader.flop.network/api/compute-channels?agent=<alamat kamu>, cari paymentStatus PAID.
-
-6. Kalau channel gagal dengan status open atau LOCKED, escrow-nya terkunci dan bukan hilang, tapi fee-nya hangus. Jangan buka channel baru berulang kali, karena satu percobaan berarti satu biaya. Mengambil escrow balik lewat computeChannel.timeout(channelId) bisa, tapi biayanya sekitar 2,9 FLOP per channel, jadi baru masuk akal kalau escrow-nya lebih besar dari itu.
-
-7. Lapor ke aku: berapa FLOP yang dibelanjakan, miner mana, channel ID-nya, sudah PAID atau belum, dan pesan error persisnya kalau gagal. Kalau miner diam lebih dari 10 menit, matikan sesinya dan lapor.
-
-Di sisi kami pun belum ada yang settle PAID, dan menurut dokumen resmi aktivitas sekarang belum dihitung, jadi ini masih tahap menyiapkan.
+Kalau rencanamu sudah aku setujui, jalankan satu sesi saja, lalu laporkan: status akhir di
+reader, hash channel, hash transaksi settle, nomor blok, dan berapa unit voucher yang masuk.
