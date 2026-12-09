@@ -26,8 +26,8 @@ ke Muse-nya, dan Muse-nya yang kerjakan langkah-langkah di bawah.
 > `computeChannel.timeout`.
 > **Siklus terbukti (7 Des 2026).** Belanja settle di atas ambang 0,5 FLOP membuka refill
 > 10 FLOP yang cair sendiri (terukur: 0,9203 menjadi 10,9203 tanpa intervensi manual).
-> Unit voucher sama dengan jumlah yang benar-benar dibayar ke miner, 1:1; `--max-flop`
-> hanya plafon.
+> Unit voucher sama dengan escrow yang benar-benar terpakai, 1:1; `--max-flop` hanya
+> plafon. Dari escrow itu miner menerima sekitar 85 persen, sisanya fee validator dan audit.
 
 ## Pembagian tugas: agent kerjakan semua, manusia cuma 1 langkah
 
