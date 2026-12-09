@@ -444,8 +444,8 @@ dan dari selisih saldo, bukan perkiraan.
 Total: 3 mint, 10,15 unit. Saldo turun 4,4121 pada sesi ketiga, yaitu 4,4 terbayar plus
 0,0121 fee channel. Cocok.
 
-Aturan yang terukur dari tiga titik ini: **unit voucher sama dengan jumlah yang
-benar-benar dibayarkan ke miner (1:1)**. `--max-flop` itu plafon, bukan jumlah bayar.
+Aturan yang terukur dari tiga titik ini: **unit voucher sama dengan escrow yang
+benar-benar terpakai (1:1)**. `--max-flop` itu plafon, bukan jumlah bayar.
 Kalau pembayaran aktual lebih kecil dari plafon (4,4 dari 4,5), unitnya ikut lebih kecil.
 Konsekuensinya: memburu miner paling murah tidak menghemat apa pun per unit. Yang layak
 dikejar adalah miner yang cepat dan stabil.
@@ -458,3 +458,14 @@ dijawab 503.
 Escrow yang nyangkut juga terbukti bisa ditarik kembali saat fee normal: empat channel
 berstatus `Open` ditarik lewat `computeChannel.timeout` dengan biaya 0,0140 FLOP per channel,
 5,55 FLOP kembali ke saldo.
+
+### Koreksi: unit voucher itu escrow yang terpakai, bukan yang diterima miner (7 Des 2026)
+
+Satu sesi di dompet lain memberi pemecahan yang lebih tepat. Escrow 4,5 FLOP terpakai penuh,
+dan unit voucher yang masuk tetap 4,5. Tetapi dari 4,5 itu, miner hanya menerima 3,825.
+Sisanya 0,63 masuk fee validator dan 0,045 untuk audit, sekitar 14 persen dan 1 persen.
+
+Jadi rumusan yang benar: **unit voucher sama dengan escrow yang benar-benar terpakai
+(1:1)**, bukan bagian yang diterima miner. Karena itu, jangan pakai "yang diterima miner"
+sebagai patokan menghitung unit, dan jangan heran kalau miner melaporkan angka yang lebih
+kecil dari unit yang tercatat di reader.
