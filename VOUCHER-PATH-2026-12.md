@@ -429,3 +429,32 @@ Saat multiplier kembali ke 1 kali:
 
 Jadi urutan yang benar saat dana terbatas: cek multiplier lebih dulu, tunggu sampai 1 kali, tarik
 escrow lama, baru belanja.
+
+## Siklus lengkap: belanja, voucher, refill (7 Des 2026)
+
+Tiga sesi inference sudah selesai dan dibayar. Semua angka di bawah hasil ukur dari reader
+dan dari selisih saldo, bukan perkiraan.
+
+| sesi | plafon `--max-flop` | terbayar | unit voucher | blok mint |
+| --- | --- | --- | --- | --- |
+| 1 | 4,5 | 4,5 | 4,5 | 1055188 |
+| 2 | 1,25 | 1,25 | 1,25 | 1055955 |
+| 3 | 4,5 | 4,4 | 4,4 | 1151869 |
+
+Total: 3 mint, 10,15 unit. Saldo turun 4,4121 pada sesi ketiga, yaitu 4,4 terbayar plus
+0,0121 fee channel. Cocok.
+
+Aturan yang terukur dari tiga titik ini: **unit voucher sama dengan jumlah yang
+benar-benar dibayarkan ke miner (1:1)**. `--max-flop` itu plafon, bukan jumlah bayar.
+Kalau pembayaran aktual lebih kecil dari plafon (4,4 dari 4,5), unitnya ikut lebih kecil.
+Konsekuensinya: memburu miner paling murah tidak menghemat apa pun per unit. Yang layak
+dikejar adalah miner yang cepat dan stabil.
+
+Refill juga terbukti berjalan sendiri: setelah total belanja settle melewati ambang 0,5 FLOP,
+klaim refill 10 FLOP cair tanpa intervensi manual. Terukur: saldo 0,9203 menjadi 10,9203
+pada satu malam. Pola klaimnya satu percobaan per 30 menit dengan nonce yang sama saat
+dijawab 503.
+
+Escrow yang nyangkut juga terbukti bisa ditarik kembali saat fee normal: empat channel
+berstatus `Open` ditarik lewat `computeChannel.timeout` dengan biaya 0,0140 FLOP per channel,
+5,55 FLOP kembali ke saldo.
